@@ -2,26 +2,40 @@
 .main-navigation {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    justify-content: space-between;
+    gap: 1rem;
     padding: 0.75rem 2rem;
 
     /* Give the navigation a slightly stronger blue background */
     background-color: var(--app-navigation);
     border-bottom: 1px solid var(--app-border);
 
-    /* Navigation links */
-    a {
+    /* Group navigation links on either side */
+    .navigation-links,
+    .authentication-links {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    /* Navigation links and buttons */
+    a,
+    button {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         min-height: 44px;
         padding: 0.65rem 1rem;
+        border: none;
         border-radius: 8px;
 
         color: var(--app-text-secondary);
-        text-decoration: none;
+        background: transparent;
+        font: inherit;
         font-weight: 500;
+        text-decoration: none;
         white-space: nowrap;
+        cursor: pointer;
 
         /* Subtle hover effect */
         &:hover {
@@ -42,20 +56,38 @@
             outline-offset: 2px;
         }
     }
+
+    /* Display the authenticated user's name */
+    .user-name {
+        padding: 0 0.5rem;
+        color: var(--app-text);
+        font-weight: 600;
+    }
 }
 
 /* Allow horizontal scrolling when navigation links cannot fit */
 @media (max-width: 600px) {
     .main-navigation {
-        gap: 0.25rem;
+        gap: 0.5rem;
         padding: 0.5rem 1rem;
         overflow-x: auto;
         scrollbar-width: thin;
 
-        a {
+        .navigation-links,
+        .authentication-links {
+            gap: 0.25rem;
+        }
+
+        a,
+        button {
             padding: 0.6rem 0.75rem;
             font-size: 0.9rem;
             flex-shrink: 0;
+        }
+
+        .user-name {
+            font-size: 0.85rem;
+            white-space: nowrap;
         }
     }
 }

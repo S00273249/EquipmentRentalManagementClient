@@ -1,0 +1,98 @@
+<div class="page-container">
+    <mat-card class="form-card">
+        <!-- Registration heading and description -->
+        <mat-card-header class="form-card-header">
+            <mat-card-title>Register</mat-card-title>
+            <mat-card-subtitle>
+                Create an account to use the Equipment Rental Management System
+            </mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+            <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="form-layout">
+
+                <!-- Display progress while registering -->
+                @if (saving()) {
+                    <mat-progress-bar mode="indeterminate" aria-label="Registering account" />
+                }
+
+                <!-- User name -->
+                <mat-form-field appearance="outline">
+                    <mat-label>Name</mat-label>
+                    <input
+                        matInput
+                        type="text"
+                        formControlName="name"
+                        autocomplete="name"
+                        placeholder="Enter your name"
+                    />
+
+                    @if (registerForm.controls.name.hasError('required')) {
+                        <mat-error>Name is required</mat-error>
+                    } @else if (registerForm.controls.name.hasError('blank')) {
+                        <mat-error>Name cannot contain only spaces</mat-error>
+                    }
+                </mat-form-field>
+
+                <!-- User email -->
+                <mat-form-field appearance="outline">
+                    <mat-label>Email</mat-label>
+                    <input
+                        matInput
+                        type="email"
+                        formControlName="email"
+                        autocomplete="email"
+                        placeholder="Enter your email address"
+                    />
+
+                    @if (registerForm.controls.email.hasError('required')) {
+                        <mat-error>Email is required</mat-error>
+                    } @else if (registerForm.controls.email.hasError('email')) {
+                        <mat-error>Enter a valid email address</mat-error>
+                    } @else if (registerForm.controls.email.hasError('blank')) {
+                        <mat-error>Email cannot contain only spaces</mat-error>
+                    }
+                </mat-form-field>
+
+                <!-- User password -->
+                <mat-form-field appearance="outline">
+                    <mat-label>Password</mat-label>
+                    <input
+                        matInput
+                        type="password"
+                        formControlName="password"
+                        autocomplete="new-password"
+                        placeholder="Enter a password"
+                    />
+
+                    @if (registerForm.controls.password.hasError('required')) {
+                        <mat-error>Password is required</mat-error>
+                    } @else if (registerForm.controls.password.hasError('minlength')) {
+                        <mat-error>Password must be at least 6 characters long</mat-error>
+                    } @else if (registerForm.controls.password.hasError('maxlength')) {
+                        <mat-error>Password cannot exceed 64 characters</mat-error>
+                    } @else if (registerForm.controls.password.hasError('blank')) {
+                        <mat-error>Password cannot contain only spaces</mat-error>
+                    }
+                </mat-form-field>
+
+                <!-- Registration action -->
+                <div class="form-actions">
+                    <button
+                        matButton="filled"
+                        type="submit"
+                        [disabled]="registerForm.invalid || saving()"
+                    >
+                        {{ saving() ? 'Registering...' : 'Register' }}
+                    </button>
+                </div>
+            </form>
+
+            <!-- Link to the login page -->
+            <p class="auth-prompt">
+                Already have an account?
+                <a routerLink="/login">Log in</a>
+            </p>
+        </mat-card-content>
+    </mat-card>
+</div>

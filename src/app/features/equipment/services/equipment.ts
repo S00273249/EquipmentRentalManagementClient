@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Equipment, CreateEquipmentDto } from '../models/equipment';
+import { environment } from '../../../../environments/environment';
 
 export interface EquipmentFilters {
     category?: string;
@@ -18,10 +19,7 @@ export interface EquipmentFilters {
 export class EquipmentService {
 
     // Base URL of the equipment endpoint in the Express API
-    private apiUrl = 'http://localhost:3000/api/v1/equipment';
-
-    // API key required by the Express authentication middleware
-    private apiKey = 'blahblah';
+    private apiUrl = `${environment.apiUri}/equipment`;
 
     constructor(private http: HttpClient) { }
 
@@ -38,52 +36,27 @@ export class EquipmentService {
             });
         }
 
-        return this.http.get<Equipment[]>(this.apiUrl, {
-            headers: {
-                'x-api-key': this.apiKey
-            },
-            params
-        });
+        return this.http.get<Equipment[]>(this.apiUrl, { params });
     }
 
     // Retrieve a single equipment item by ID
     getEquipmentById(id: string): Observable<Equipment> {
-
-        return this.http.get<Equipment>(`${this.apiUrl}/${id}`, {
-            headers: {
-                'x-api-key': this.apiKey
-            }
-        });
+        return this.http.get<Equipment>(`${this.apiUrl}/${id}`);
     }
 
     // Create new equipment in the backend
     addEquipment(equipment: CreateEquipmentDto): Observable<Equipment> {
-
-        return this.http.post<Equipment>(this.apiUrl, equipment, {
-            headers: {
-                'x-api-key': this.apiKey
-            }
-        });
+        return this.http.post<Equipment>(this.apiUrl, equipment);
     }
 
-    // Update existing equipment in the backend
+    // Update existing equipment
     updateEquipment(id: string, equipment: CreateEquipmentDto): Observable<Equipment> {
-
-        return this.http.put<Equipment>(`${this.apiUrl}/${id}`, equipment, {
-            headers: {
-                'x-api-key': this.apiKey
-            }
-        });
+        return this.http.put<Equipment>(`${this.apiUrl}/${id}`, equipment);
     }
 
-    // Delete an equipment item from the backend
+    // Delete an equipment item
     deleteEquipment(id: string): Observable<Equipment> {
-
-        return this.http.delete<Equipment>(`${this.apiUrl}/${id}`, {
-            headers: {
-                'x-api-key': this.apiKey
-            }
-        });
+        return this.http.delete<Equipment>(`${this.apiUrl}/${id}`);
     }
-    
+
 }

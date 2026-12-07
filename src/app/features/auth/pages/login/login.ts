@@ -1,0 +1,95 @@
+import { Component, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { AuthCustomService } from '../../../../core/auth/auth-custom.service';
+import { LoginUserDto } from '../../../../core/models/user';
+import { notBlank } from '../../../../shared/validators/not-blank.validator';
+
+@Component({
+    selector: 'app-login',
+    imports: [
+        ReactiveFormsModule,
+        RouterLink,
+        MatButtonModule,
+        MatCardModule,
+        MatFormFieldModule,
+        MatInputModule,
+        MatProgressBarModule
+    ],
+    templateUrl: './login.html',
+    styleUrl: './login.scss',
+})
+export class Login {
+
+    private formBuilder = inject(FormBuilder);
+    private authService = inject(AuthCustomService);
+    private router = inject(Router);
+    private snackBar = inject(MatSnackBar);
+
+    // Track the login request
+    submitting = signal(false);
+
+    // Create the login form and define its validation rules
+    loginForm = this.formBuilder.nonNullable.group({
+        email: ['', [
+            Validators.required,
+            Validators.email,
+            notBlank
+        ]],
+        password: ['', [
+            Validators.required,
+            Validators.minLength(6),
+            notBlank
+        ]]
+    });
+
+    // Validate and submit the login form
+    onSubmit(): void {
+
+        if (this.submitting()) {
+            return;
+        }
+
+        if (this.loginForm.invalid) {
+            this.loginForm.markAllAsTouched();
+            return;
+        }
+
+        const { email, password } = this.loginForm.getRawValue();
+
+        const userCredentials: LoginUserDto = {
+            email,
+            password
+        };
+
+        this.submitting.set(true);
+        this.loginForm.disable();
+
+        this.authService
+            .login(userCredentials)
+            .pipe(
+                finalize(() => {
+                    this.submitting.set(false);
+                    this.loginForm.enable();
+                })
+            )
+            .subscribe({
+                next: () => {
+                    this.router.navigateByUrl('/equipment');
+                },
+                error: () => {
+                    this.snackBar.open('Incorrect email or password', 'Dismiss', {
+                        duration: 15000,
+                        panelClass: ['error-snackbar']
+                    });
+                }
+            });
+    }
+}

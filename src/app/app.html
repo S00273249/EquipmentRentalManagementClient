@@ -1,9 +1,22 @@
 <!-- Main navigation for accessing each section of the application -->
 <nav class="main-navigation" aria-label="Main navigation">
-    <a routerLink="/equipment" routerLinkActive="active" ariaCurrentWhenActive="page">Equipment</a>
-    <a routerLink="/customers" routerLinkActive="active" ariaCurrentWhenActive="page">Customers</a>
-    <a routerLink="/bookings" routerLinkActive="active" ariaCurrentWhenActive="page">Bookings</a>
-    <a routerLink="/maintenance" routerLinkActive="active" ariaCurrentWhenActive="page">Maintenance</a>
+    <div class="navigation-links">
+        <a routerLink="/equipment" routerLinkActive="active" ariaCurrentWhenActive="page">Equipment</a>
+        <a routerLink="/customers" routerLinkActive="active" ariaCurrentWhenActive="page">Customers</a>
+        <a routerLink="/bookings" routerLinkActive="active" ariaCurrentWhenActive="page">Bookings</a>
+        <a routerLink="/maintenance" routerLinkActive="active" ariaCurrentWhenActive="page">Maintenance</a>
+    </div>
+
+    <!-- Authentication navigation -->
+    <div class="authentication-links">
+        @if (isAuthenticated()) {
+            <span class="user-name">{{ currentUser()?.name }}</span>
+            <button type="button" (click)="logout()">Logout</button>
+        } @else {
+            <a routerLink="/login" routerLinkActive="active" ariaCurrentWhenActive="page">Login</a>
+            <a routerLink="/register" routerLinkActive="active" ariaCurrentWhenActive="page">Register</a>
+        }
+    </div>
 </nav>
 
 <!-- Main content area where the component for the current route is displayed -->
