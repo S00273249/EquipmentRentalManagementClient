@@ -1,27 +1,44 @@
-import { HttpInterceptorFn } from '@angular/common/http';
-import { catchError, throwError } from 'rxjs';
+import { HttpInterceptorFn, HttpRequest } from '@angular/common/http';
+import { catchError, switchMap, throwError } from 'rxjs';
 import { inject } from '@angular/core';
 import { AuthCustomService } from '../auth/auth-custom.service';
 import { environment } from '../../../environments/environment';
 
+// Attach the access token to a request when one is available
+function withToken(req: HttpRequest<unknown>, token: string | null): HttpRequest<unknown> {
+    return token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
+}
+
+// Identify authentication routes that should not trigger a refresh
+function isAuthPath(url: string): boolean {
+    const authPaths = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout'];
+    return authPaths.some(path => url.startsWith(`${environment.apiUri}${path}`));
+}
+
 export const AuthInterceptor: HttpInterceptorFn = (req, next) => {
     const authService = inject(AuthCustomService);
 
-    const apiUri = environment.apiUri;
-    const jwt = authService.token;
+    // Do not attach tokens to requests sent to other servers
+    if (!req.url.startsWith(environment.apiUri)) {
+        return next(req);
+    }
 
-    // We don't want to attach our token to requests to other servers
-    const authRequest = req.url.startsWith(apiUri) && jwt
-        ? req.clone({ setHeaders: { Authorization: `Bearer ${jwt}` } })
-        : req;
-
-    return next(authRequest).pipe(
+    return next(withToken(req, authService.token)).pipe(
         catchError((err) => {
             console.log('Request failed ' + err.status);
 
-            // Handle missing or invalid JWT (401)
-            if (err.status === 401 && req.url.startsWith(apiUri)) {
-                authService.logout();
+            // Handle 401 responses from protected API requests
+            if (err.status === 401 && !isAuthPath(req.url)) {
+                // Attempt to obtain a new access token
+                return authService.refresh().pipe(
+                    catchError(() => {
+                        // The refresh token is no longer valid, so log out
+                        authService.logout();
+                        return throwError(() => err);
+                    }),
+                    // Retry the original request using the new access token
+                    switchMap(newToken => next(withToken(req, newToken)))
+                );
             }
 
             return throwError(() => err);
