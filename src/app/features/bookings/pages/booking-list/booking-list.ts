@@ -13,6 +13,7 @@ import { CustomerService } from '../../../customers/services/customer';
 import { EquipmentService } from '../../../equipment/services/equipment';
 import { Customer } from '../../../customers/models/customer';
 import { Equipment } from '../../../equipment/models/equipment';
+import { AuthCustomService } from '../../../../core/auth/auth-custom.service';
 
 // Extend the Booking interface with additional properties used only for displaying customer and equipment names
 interface BookingListItem extends Booking {
@@ -42,6 +43,10 @@ export class BookingList implements OnInit {
     private customerService = inject(CustomerService);
     private equipmentService = inject(EquipmentService);
     private snackBar = inject(MatSnackBar);
+    private authService = inject(AuthCustomService);
+
+    // Expose authentication state to the template
+    readonly isAuthenticated = this.authService.isAuthenticated;
 
     // Subject used to trigger a refresh of the bookings list
     // Calling next() on this Subject causes the bookings Observable to retrieve the latest data
@@ -110,7 +115,7 @@ export class BookingList implements OnInit {
                     equipment: this.equipmentService.getEquipment()
                 }).pipe(
                     // Match customer and equipment IDs to their names
-                    // Map stores each ID alongside its corresponding name, allowing efficient lookups
+                    // Map stores each ID alongside its name, allowing efficient lookups
                     map(({ bookings, customers, equipment }) => {
                         // Store the retrieved records so they can be used by the autocomplete fields
                         this.customers = customers;
@@ -153,6 +158,8 @@ export class BookingList implements OnInit {
     }
 
     // Display the equipment name when equipment is selected in the autocomplete field
+    // Angular Material passes the selected Equipment object to this method
+    // Returning the name prevents the input from displaying the entire object
     displayEquipment(item: Equipment | string | null): string {
         return typeof item === 'string' ? item : item?.name ?? '';
     }
@@ -192,8 +199,6 @@ export class BookingList implements OnInit {
     // Update the customer filter when the autocomplete value changes
     // The value can be a Customer object, a string or null
     // A Customer object is supplied when the user selects a suggestion
-    // A string is supplied when the user types into the search field
-    // Only a selected Customer object provides a valid ID for the backend filter
     // Typing new text clears the previously selected ID to prevent filtering by the wrong customer
     onCustomerSelectionChange(value: Customer | string | null): void {
         this.customerSelection = value;
@@ -254,6 +259,11 @@ export class BookingList implements OnInit {
 
     // Delete a booking after user confirmation
     deleteBooking(id: string, customerName: string): void {
+
+        // Prevent deletion when the user is not authenticated
+        if (!this.isAuthenticated()) {
+            return;
+        }
 
         // Ask the user to confirm before deleting the booking
         const confirmed = confirm(`Are you sure you want to delete the booking for ${customerName}?`);

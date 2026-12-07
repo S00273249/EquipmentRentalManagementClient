@@ -8,6 +8,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Observable, Subject, catchError, map, of, startWith, switchMap } from 'rxjs';
 import { Equipment } from '../../models/equipment';
 import { EquipmentFilters, EquipmentService } from '../../services/equipment';
+import { AuthCustomService } from '../../../../core/auth/auth-custom.service';
 
 @Component({
     selector: 'app-equipment-list',
@@ -25,6 +26,10 @@ export class EquipmentList implements OnInit {
     // Inject services and utilities required by the component
     private equipmentService = inject(EquipmentService);
     private snackBar = inject(MatSnackBar);
+    private authService = inject(AuthCustomService);
+
+    // Expose authentication state to the template
+    readonly isAuthenticated = this.authService.isAuthenticated;
 
     // Subject used to trigger a refresh of the equipment list
     // Calling next() on this Subject causes the equipment Observable to retrieve the latest data
@@ -134,6 +139,11 @@ export class EquipmentList implements OnInit {
 
     // Delete an equipment item after user confirmation
     deleteEquipment(id: string, name: string): void {
+
+        // Prevent deletion when the user is not authenticated
+        if (!this.isAuthenticated()) {
+            return;
+        }
 
         // Ask the user to confirm before deleting
         const confirmed = confirm(`Are you sure you want to delete "${name}"?`);

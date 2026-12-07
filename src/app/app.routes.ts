@@ -9,6 +9,7 @@ import { MaintenanceList } from './features/maintenance/pages/maintenance-list/m
 import { MaintenanceForm } from './features/maintenance/pages/maintenance-form/maintenance-form';
 import { Register } from './features/auth/pages/register/register';
 import { Login } from './features/auth/pages/login/login';
+import { authGuard } from './core/auth/auth-guard';
 
 // Define the application routes and the components displayed for each URL
 export const routes: Routes = [
@@ -19,23 +20,23 @@ export const routes: Routes = [
     { path: 'register', component: Register },
     { path: 'login', component: Login },
 
-    // Equipment routes for viewing, creating and editing records
+    // Equipment routes
     { path: 'equipment', component: EquipmentList },
-    { path: 'equipment/new', component: EquipmentForm },
-    { path: 'equipment/:id/edit', component: EquipmentForm },
+    { path: 'equipment/new', component: EquipmentForm, canActivate: [authGuard] },
+    { path: 'equipment/:id/edit', component: EquipmentForm, canActivate: [authGuard] },
 
-    // Customer routes for viewing, creating and editing records
+    // Customer routes
     { path: 'customers', component: CustomerList },
-    { path: 'customers/new', component: CustomerForm },
-    { path: 'customers/:id/edit', component: CustomerForm },
+    { path: 'customers/new', component: CustomerForm, canActivate: [authGuard] },
+    { path: 'customers/:id/edit', component: CustomerForm, canActivate: [authGuard] },
 
-    // Booking routes for viewing, creating and editing records
+    // Booking routes
     { path: 'bookings', component: BookingList },
-    { path: 'bookings/new', component: BookingForm },
-    { path: 'bookings/:id/edit', component: BookingForm },
+    { path: 'bookings/new', component: BookingForm, canActivate: [authGuard] },
+    { path: 'bookings/:id/edit', component: BookingForm, canActivate: [authGuard] },
 
-    // Maintenance routes for viewing, creating and editing records
+    // Maintenance routes
     { path: 'maintenance', component: MaintenanceList },
-    { path: 'maintenance/new', component: MaintenanceForm },
-    { path: 'maintenance/:id/edit', component: MaintenanceForm }
+    { path: 'maintenance/new', component: MaintenanceForm, canActivate: [authGuard] },
+    { path: 'maintenance/:id/edit', component: MaintenanceForm, canActivate: [authGuard] }
 ];

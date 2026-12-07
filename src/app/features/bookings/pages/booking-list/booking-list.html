@@ -135,6 +135,7 @@
                                         class="button-danger"
                                         type="button"
                                         aria-label="Delete booking for {{ booking.customerName }}"
+                                        [disabled]="!isAuthenticated()"
                                         (click)="deleteBooking(booking._id, booking.customerName)">
                                     Delete
                                 </button>

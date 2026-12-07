@@ -72,6 +72,7 @@
                                         class="button-danger"
                                         type="button"
                                         aria-label="Delete maintenance record for {{ record.equipmentName }}"
+                                        [disabled]="!isAuthenticated()"
                                         (click)="deleteMaintenanceRecord(record._id, record.equipmentName)">
                                     Delete
                                 </button>

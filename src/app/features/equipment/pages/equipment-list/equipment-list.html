@@ -158,6 +158,7 @@
                                         class="button-danger"
                                         type="button"
                                         aria-label="Delete equipment {{ item.name }}"
+                                        [disabled]="!isAuthenticated()"
                                         (click)="deleteEquipment(item._id, item.name)">
                                     Delete
                                 </button>

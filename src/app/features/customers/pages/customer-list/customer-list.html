@@ -70,6 +70,7 @@
                                         class="button-danger"
                                         type="button"
                                         aria-label="Delete customer {{ customer.name }}"
+                                        [disabled]="!isAuthenticated()"
                                         (click)="deleteCustomer(customer._id, customer.name)">
                                     Delete
                                 </button>

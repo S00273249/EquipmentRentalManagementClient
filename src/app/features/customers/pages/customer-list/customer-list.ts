@@ -8,6 +8,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Observable, Subject, catchError, map, of, startWith, switchMap } from 'rxjs';
 import { Customer } from '../../models/customer';
 import { CustomerService } from '../../services/customer';
+import { AuthCustomService } from '../../../../core/auth/auth-custom.service';
 
 @Component({
     selector: 'app-customer-list',
@@ -25,6 +26,10 @@ export class CustomerList implements OnInit {
     // Inject services and utilities required by the component
     private customerService = inject(CustomerService);
     private snackBar = inject(MatSnackBar);
+    private authService = inject(AuthCustomService);
+
+    // Expose authentication state to the template
+    readonly isAuthenticated = this.authService.isAuthenticated;
 
     // Subject used to trigger a refresh of the customer list
     // Calling next() on this Subject causes the customers Observable to retrieve the latest data
@@ -104,6 +109,11 @@ export class CustomerList implements OnInit {
 
     // Delete a customer after user confirmation
     deleteCustomer(id: string, name: string): void {
+
+        // Prevent deletion when the user is not authenticated
+        if (!this.isAuthenticated()) {
+            return;
+        }
 
         // Ask the user to confirm before deleting
         const confirmed = confirm(`Are you sure you want to delete "${name}"?`);

@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatButtonModule } from '@angular/material/button';
@@ -31,6 +31,7 @@ export class Login {
     private formBuilder = inject(FormBuilder);
     private authService = inject(AuthCustomService);
     private router = inject(Router);
+    private route = inject(ActivatedRoute);
     private snackBar = inject(MatSnackBar);
 
     // Track the login request
@@ -82,7 +83,17 @@ export class Login {
             )
             .subscribe({
                 next: () => {
-                    this.router.navigateByUrl('/equipment');
+                    // Retrieve the originally requested URL, if one was provided
+                    const returnUrl = this.route.snapshot.queryParams['returnUrl'];
+
+                    // Only allow navigation to URLs within this application
+                    const destination = typeof returnUrl === 'string'
+                        && returnUrl.startsWith('/')
+                        && !returnUrl.startsWith('//')
+                        ? returnUrl
+                        : '/equipment';
+
+                    this.router.navigateByUrl(destination);
                 },
                 error: () => {
                     this.snackBar.open('Incorrect email or password', 'Dismiss', {

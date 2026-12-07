@@ -9,6 +9,7 @@ import { Observable, Subject, catchError, forkJoin, map, of, startWith, switchMa
 import { MaintenanceService } from '../../services/maintenance';
 import { Maintenance } from '../../models/maintenance';
 import { EquipmentService } from '../../../equipment/services/equipment';
+import { AuthCustomService } from '../../../../core/auth/auth-custom.service';
 
 // Extend the Maintenance interface with the equipment name for display in the list
 interface MaintenanceListItem extends Maintenance {
@@ -35,6 +36,10 @@ export class MaintenanceList implements OnInit {
     private maintenanceService = inject(MaintenanceService);
     private equipmentService = inject(EquipmentService);
     private snackBar = inject(MatSnackBar);
+    private authService = inject(AuthCustomService);
+
+    // Expose authentication state to the template
+    readonly isAuthenticated = this.authService.isAuthenticated;
 
     // Subject used to trigger a refresh of the maintenance list
     // Calling next() on this Subject causes the maintenance Observable to retrieve the latest data
@@ -139,6 +144,11 @@ export class MaintenanceList implements OnInit {
 
     // Delete a maintenance record after user confirmation
     deleteMaintenanceRecord(id: string, equipmentName: string): void {
+
+        // Prevent deletion when the user is not authenticated
+        if (!this.isAuthenticated()) {
+            return;
+        }
 
         // Ask the user to confirm before deleting the maintenance record
         const confirmed = confirm(`Are you sure you want to delete this maintenance record for ${equipmentName}?`);
