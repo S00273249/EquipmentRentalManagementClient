@@ -76,8 +76,17 @@
                     }
                 </mat-form-field>
 
-                <!-- Registration action -->
+                <!-- Registration and cancel actions -->
                 <div class="form-actions">
+                    <button
+                        matButton="outlined"
+                        type="button"
+                        (click)="cancel()"
+                        [disabled]="saving()"
+                    >
+                        Cancel
+                    </button>
+
                     <button
                         matButton="filled"
                         type="submit"

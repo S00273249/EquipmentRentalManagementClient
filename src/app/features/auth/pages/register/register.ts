@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { Location } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -30,6 +31,7 @@ export class Register {
     private formBuilder = inject(FormBuilder);
     private authService = inject(AuthCustomService);
     private router = inject(Router);
+    private location = inject(Location);
     private snackBar = inject(MatSnackBar);
 
     // Track the registration request
@@ -54,6 +56,11 @@ export class Register {
             notBlank
         ]]
     });
+
+    // Return to the previous page
+    cancel(): void {
+        this.router.navigateByUrl('/equipment');
+    }
 
     // Validate and submit the registration form
     onSubmit(): void {

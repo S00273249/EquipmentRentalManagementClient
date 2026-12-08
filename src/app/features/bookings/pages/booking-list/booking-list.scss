@@ -63,3 +63,53 @@
         overflow-wrap: anywhere;
     }
 }
+
+/* Keep the booking filter heading and toggle on the same row */
+.booking-filter-header {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+}
+
+/* Keep the filter panel compact when collapsed */
+.filter-container.filters-collapsed .booking-filter-header {
+    margin-bottom: 0;
+}
+
+/* Style the compact filter toggle button */
+.filter-toggle-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 1px solid var(--app-border);
+    border-radius: 8px;
+    background-color: var(--app-record-card);
+    color: var(--app-text);
+    cursor: pointer;
+}
+
+.filter-toggle-button:hover {
+    background-color: var(--app-secondary);
+}
+
+/* Draw a solid downward-pointing triangle */
+.filter-toggle-icon {
+    width: 0;
+    height: 0;
+    border-left: 0.4rem solid transparent;
+    border-right: 0.4rem solid transparent;
+    border-top: 0.5rem solid currentColor;
+    transition: transform 150ms ease;
+}
+
+/* Point the triangle upwards when the filters are expanded */
+.filter-toggle-button[aria-expanded="true"] .filter-toggle-icon {
+    transform: rotate(180deg);
+}

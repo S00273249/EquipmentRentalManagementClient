@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { Location } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -32,6 +33,7 @@ export class Login {
     private authService = inject(AuthCustomService);
     private router = inject(Router);
     private route = inject(ActivatedRoute);
+    private location = inject(Location);
     private snackBar = inject(MatSnackBar);
 
     // Track the login request
@@ -50,6 +52,11 @@ export class Login {
             notBlank
         ]]
     });
+
+    // Return to the previous page
+    cancel(): void {
+        this.router.navigateByUrl('/equipment');
+    }
 
     // Validate and submit the login form
     onSubmit(): void {

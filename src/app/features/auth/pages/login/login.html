@@ -56,8 +56,17 @@
                     }
                 </mat-form-field>
 
-                <!-- Login action -->
+                <!-- Login and cancel actions -->
                 <div class="form-actions">
+                    <button
+                        matButton="outlined"
+                        type="button"
+                        (click)="cancel()"
+                        [disabled]="submitting()"
+                    >
+                        Cancel
+                    </button>
+
                     <button
                         matButton="filled"
                         type="submit"

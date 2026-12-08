@@ -22,6 +22,19 @@ export class App {
     readonly currentUser = this.authService.currentUser;
     readonly isAuthenticated = this.authService.isAuthenticated;
 
+    // Control the mobile navigation menu
+    readonly isMenuOpen = signal(false);
+
+    // Toggle the mobile navigation menu
+    toggleMenu(): void {
+        this.isMenuOpen.update(isOpen => !isOpen);
+    }
+
+    // Close the mobile navigation menu
+    closeMenu(): void {
+        this.isMenuOpen.set(false);
+    }
+
     // Log out the current user
     logout(): void {
         this.authService.logout();

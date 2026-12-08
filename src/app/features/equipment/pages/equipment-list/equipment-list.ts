@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, HostListener, inject, OnInit } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
@@ -30,6 +30,21 @@ export class EquipmentList implements OnInit {
 
     // Expose authentication state to the template
     readonly isAuthenticated = this.authService.isAuthenticated;
+
+    // Control whether the filter panel is expanded
+    // Start collapsed on smaller screens and expanded on larger screens
+    filtersExpanded = window.innerWidth > 768;
+
+    // Update the filter panel when the browser window is resized
+    @HostListener('window:resize')
+    onWindowResize(): void {
+        this.filtersExpanded = window.innerWidth > 768;
+    }
+
+    // Toggle the visibility of the filter controls
+    toggleFilters(): void {
+        this.filtersExpanded = !this.filtersExpanded;
+    }
 
     // Subject used to trigger a refresh of the equipment list
     // Calling next() on this Subject causes the equipment Observable to retrieve the latest data
