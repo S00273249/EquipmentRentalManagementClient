@@ -6,12 +6,15 @@ import { environment } from '../../../environments/environment';
 
 // Attach the access token to a request when one is available
 function withToken(req: HttpRequest<unknown>, token: string | null): HttpRequest<unknown> {
+    // Angular HTTP requests are immutable, so clone the request to add the Authorization header.
     return token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
 }
 
 // Identify authentication routes that should not trigger a refresh
 function isAuthPath(url: string): boolean {
     const authPaths = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout'];
+
+    // Exclude authentication endpoints to prevent failed authentication requests triggering refresh attempts.
     return authPaths.some(path => url.startsWith(`${environment.apiUri}${path}`));
 }
 

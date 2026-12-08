@@ -61,6 +61,7 @@ export class Login {
     // Validate and submit the login form
     onSubmit(): void {
 
+        // Prevent another login request while one is already in progress.
         if (this.submitting()) {
             return;
         }
@@ -83,6 +84,7 @@ export class Login {
         this.authService
             .login(userCredentials)
             .pipe(
+                // Restore the form and loading state whether the request succeeds or fails.
                 finalize(() => {
                     this.submitting.set(false);
                     this.loginForm.enable();
@@ -93,7 +95,8 @@ export class Login {
                     // Retrieve the originally requested URL, if one was provided
                     const returnUrl = this.route.snapshot.queryParams['returnUrl'];
 
-                    // Only allow navigation to URLs within this application
+                    // Only allow navigation to URLs within this application.
+                    // Prevent external redirects by rejecting URLs beginning with "//".
                     const destination = typeof returnUrl === 'string'
                         && returnUrl.startsWith('/')
                         && !returnUrl.startsWith('//')

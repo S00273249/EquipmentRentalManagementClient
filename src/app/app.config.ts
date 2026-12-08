@@ -11,9 +11,15 @@ export const appConfig: ApplicationConfig = {
     providers: [
         provideBrowserGlobalErrorListeners(),
         provideRouter(routes),
+
+        // Register the HTTP interceptors for handling API errors and authentication.
         provideHttpClient(withInterceptors([errorInterceptor, AuthInterceptor])),
+
+        // Attempt to restore an existing authenticated session before the application finishes initialising.
         provideAppInitializer(() => {
             const authService = inject(AuthCustomService);
+
+            // Allow the application to start even if no valid refresh token is available.
             return authService.refresh().pipe(catchError(() => of(null)));
         })
     ]

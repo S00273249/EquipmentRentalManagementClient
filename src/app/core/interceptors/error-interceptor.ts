@@ -1,6 +1,7 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { catchError, throwError } from 'rxjs';
 
+// Convert HTTP status codes into messages that are easier for users to understand.
 export function friendlyMessage(error: HttpErrorResponse): string {
     switch (error.status) {
         case 0:
@@ -20,14 +21,17 @@ export function friendlyMessage(error: HttpErrorResponse): string {
     }
 }
 
+// Handle HTTP errors globally so individual components do not need to format every error response.
 export const errorInterceptor: HttpInterceptorFn = (req, next) =>
     next(req).pipe(
         catchError((error: HttpErrorResponse) => {
+            // Log the original HTTP error details to help with debugging.
             console.error(
                 `HTTP ${error.status} ${req.method} ${req.url}`,
                 error
             );
 
+            // Pass a user-friendly error message to the component handling the request.
             return throwError(() => new Error(friendlyMessage(error)));
         })
     );

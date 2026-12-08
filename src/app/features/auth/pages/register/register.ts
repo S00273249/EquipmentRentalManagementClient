@@ -83,6 +83,8 @@ export class Register {
         };
 
         this.saving.set(true);
+
+        // Disable the form while registration is being processed.
         this.registerForm.disable();
 
         this.authService.addUser(userData).subscribe({
@@ -91,6 +93,7 @@ export class Register {
                     duration: 10000
                 });
 
+                // Redirect to login after the account has been created successfully.
                 this.router.navigate(['/login']);
             },
             error: (error: Error) => {
@@ -98,6 +101,7 @@ export class Register {
                     duration: 10000
                 });
 
+                // Re-enable the form so the user can correct their details and try again.
                 this.saving.set(false);
                 this.registerForm.enable();
             }
